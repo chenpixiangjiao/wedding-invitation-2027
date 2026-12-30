@@ -10,19 +10,19 @@
     bride: "龙柏因",
     dateISO: "2027-01-16T12:00:00+08:00",
     dateDisplay: "2027年1月16日（农历腊月初九）",
-    venueFull: "宁夏银川市金凤区亲水宴会中心 三楼百合厅",
+    venueFull: "宁夏银川市金凤区亲水宴会中心 三楼樱花蜜意厅",
   };
 
   const INITIAL_WISHES = [
     { name: "挚友 浩然", text: "祝陈祥 & 龙柏因新婚快乐，百年好合，永结同心！" },
     { name: "闺蜜 小雅", text: "凤冠霞帔太惊艳啦！愿柏因永远被宠成公主 ✨" },
-    { name: "表哥 一家", text: "良辰吉日喜结良缘，腊月初九银川百合厅不见不散！" },
+    { name: "表哥 一家", text: "良辰吉日喜结良缘，腊月初九银川樱花蜜意厅不见不散！" },
     { name: "同学 子轩", text: "郎才女貌天作之合，祝往后余生三餐四季皆浪漫 ❤️" },
     { name: "同事 林姐", text: "恭喜二位迈入人生新篇章，白头偕老，早生贵子！" },
     { name: "好友 嘉宁", text: "从红妆到白纱，每一帧都好幸福，新婚大喜！" },
   ];
 
-  const STORAGE_WISHES_KEY = "cx_lby_wedding_wishes_v2";
+  const STORAGE_WISHES_KEY = "cx_lby_wedding_wishes_v3";
   const STORAGE_RSVP_KEY = "cx_lby_wedding_rsvp_v2";
 
   // Elements
@@ -347,7 +347,7 @@
       data.count +
       "）" +
       remarkPart +
-      "。席设：宁夏银川市金凤区亲水宴会中心·三楼百合厅，恭候莅临！";
+      "。席设：宁夏银川市金凤区亲水宴会中心·三楼樱花蜜意厅，恭候莅临！";
 
     latestRsvpCopyStr =
       "【婚礼赴宴回执】陈祥 & 龙柏因新婚快乐！\n" +
@@ -356,7 +356,7 @@
       (data.phone ? "联系电话：" + data.phone + "\n" : "") +
       (data.remark ? "温馨备注：" + data.remark + "\n" : "") +
       "婚宴时间：2027年1月16日 11:30迎宾 / 12:00典礼\n" +
-      "婚宴地点：银川市金凤区亲水宴会中心 三楼百合厅";
+      "婚宴地点：银川市金凤区亲水宴会中心 三楼樱花蜜意厅";
 
     rsvpReceipt.classList.add("is-shown");
   }
@@ -417,10 +417,10 @@
   });
 
   document.getElementById("copy-address-btn").addEventListener("click", function () {
-    copyText(WEDDING_INFO.venueFull, "已复制婚宴地址：亲水宴会中心 三楼百合厅");
+    copyText(WEDDING_INFO.venueFull, "已复制婚宴地址：亲水宴会中心 三楼樱花蜜意厅");
   });
   document.getElementById("sheet-copy-btn").addEventListener("click", function () {
-    copyText(WEDDING_INFO.venueFull, "已复制婚宴地址：亲水宴会中心 三楼百合厅");
+    copyText(WEDDING_INFO.venueFull, "已复制婚宴地址：亲水宴会中心 三楼樱花蜜意厅");
     closeMapSheet();
   });
 
