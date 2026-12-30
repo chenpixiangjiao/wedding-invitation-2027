@@ -35,10 +35,15 @@
   const danmakuStage = document.getElementById("danmaku-stage");
   const danmakuStatusText = document.getElementById("danmaku-status-text");
   const danmakuDot = document.getElementById("danmaku-dot");
+  const toggleAutoScrollBtn = document.getElementById("toggle-autoscroll-btn");
+  const autoScrollStatusText = document.getElementById("autoscroll-status-text");
+  const autoScrollDot = document.getElementById("autoscroll-dot");
   const toastEl = document.getElementById("toast");
 
   let isMusicPlaying = false;
   let isDanmakuOn = true;
+  let isAutoScrollOn = true;
+  let isEnvelopeOpened = false;
   let danmakuTimer = null;
   let danmakuCursor = 0;
   let wishes = loadWishes();
@@ -138,6 +143,7 @@
     envelopeOverlay.classList.add("is-open");
     envelopeOverlay.classList.add("envelope-Overlay-hidden");
     document.body.classList.remove("locked");
+    isEnvelopeOpened = true;
 
     tryPlayMusic();
 
@@ -145,6 +151,10 @@
       bottomDock.classList.add("is-visible");
       startDanmakuLoop();
     }, 650);
+
+    setTimeout(() => {
+      startAutoScrollLoop();
+    }, 1150);
   }
 
   openInviteBtn.addEventListener("click", openEnvelope);
@@ -425,26 +435,35 @@
   });
 
   document.getElementById("dock-rsvp-btn").addEventListener("click", function () {
+    pauseAutoScrollTemporarily(4500);
     document.getElementById("rsvp-section").scrollIntoView({ behavior: "smooth" });
   });
   document.getElementById("dock-wish-btn").addEventListener("click", function () {
+    pauseAutoScrollTemporarily(4500);
     document.getElementById("blessing-section").scrollIntoView({ behavior: "smooth" });
   });
 
   /* ------------------------------------------------------------------------
-     9. Full-Screen Photo Lightbox with Touch Swipe
+     9. Full-Screen Photo Lightbox (Tap Photo Again to Return + Touch Swipe)
      ------------------------------------------------------------------------ */
   const galleryTriggers = Array.from(document.querySelectorAll(".zoom-trigger"));
   const gallerySources = galleryTriggers.map((img) => img.getAttribute("src"));
   const lightbox = document.getElementById("lightbox");
   const lightboxImg = document.getElementById("lightbox-img");
   const lightboxCounter = document.getElementById("lightbox-counter");
+  const lightboxBar = lightbox.querySelector(".lightbox-bar");
   let currentGalleryIdx = 0;
+  let lightboxSwiped = false;
+  let lightboxSwipeResetTimer = null;
 
   function showGalleryPhoto(idx) {
     currentGalleryIdx = (idx + gallerySources.length) % gallerySources.length;
     lightboxImg.src = gallerySources[currentGalleryIdx];
     lightboxCounter.textContent = currentGalleryIdx + 1 + " / " + gallerySources.length;
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("is-open");
   }
 
   galleryTriggers.forEach((img, idx) => {
@@ -454,6 +473,11 @@
     });
   });
 
+  if (lightboxBar) {
+    lightboxBar.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+  }
   document.getElementById("lightbox-prev-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     showGalleryPhoto(currentGalleryIdx - 1);
@@ -462,18 +486,34 @@
     e.stopPropagation();
     showGalleryPhoto(currentGalleryIdx + 1);
   });
-  document.getElementById("lightbox-close-btn").addEventListener("click", () => {
-    lightbox.classList.remove("is-open");
+  document.getElementById("lightbox-close-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeLightbox();
   });
+
+  // Tap/click on the opened photo itself or dark backdrop closes and returns
   lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) lightbox.classList.remove("is-open");
+    if (lightboxSwiped) {
+      lightboxSwiped = false;
+      return;
+    }
+    if (e.target.closest(".lightbox-bar")) return;
+    closeLightbox();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && lightbox.classList.contains("is-open")) {
+      closeLightbox();
+    }
   });
 
   let touchStartX = 0;
+  let touchStartY = 0;
   lightbox.addEventListener(
     "touchstart",
     (e) => {
       touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
     },
     { passive: true }
   );
@@ -481,12 +521,165 @@
     "touchend",
     (e) => {
       const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 42) {
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        lightboxSwiped = true;
+        clearTimeout(lightboxSwipeResetTimer);
+        lightboxSwipeResetTimer = setTimeout(() => {
+          lightboxSwiped = false;
+        }, 380);
         showGalleryPhoto(dx > 0 ? currentGalleryIdx - 1 : currentGalleryIdx + 1);
       }
     },
     { passive: true }
   );
+
+  /* ------------------------------------------------------------------------
+     9b. Smooth Auto-Scroll Controller (Auto-pauses on touch / form / modal)
+     ------------------------------------------------------------------------ */
+  const AUTO_SCROLL_SPEED = 45; // pixels per second
+  let autoScrollRafId = null;
+  let autoScrollLastTs = 0;
+  let autoScrollCarry = 0;
+  let autoScrollPauseUntil = 0;
+  let isTouchingScreen = false;
+
+  function updateAutoScrollUI(active) {
+    if (!toggleAutoScrollBtn) return;
+    if (active) {
+      toggleAutoScrollBtn.classList.remove("is-off");
+      if (autoScrollStatusText) autoScrollStatusText.textContent = "自动滚动";
+      if (autoScrollDot) autoScrollDot.style.background = "#e8c78a";
+    } else {
+      toggleAutoScrollBtn.classList.add("is-off");
+      if (autoScrollStatusText) autoScrollStatusText.textContent = "滚动 暂停";
+      if (autoScrollDot) autoScrollDot.style.background = "#888";
+    }
+  }
+
+  function isFormFieldFocused() {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  }
+
+  function isAtPageBottom() {
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    return maxScroll > 0 && window.scrollY >= maxScroll - 2;
+  }
+
+  function pauseAutoScrollTemporarily(ms) {
+    autoScrollPauseUntil = Math.max(autoScrollPauseUntil, Date.now() + ms);
+    document.documentElement.classList.remove("is-auto-scrolling");
+  }
+
+  function stepAutoScroll(ts) {
+    if (!autoScrollLastTs) autoScrollLastTs = ts;
+    const dt = Math.min((ts - autoScrollLastTs) / 1000, 0.1);
+    autoScrollLastTs = ts;
+
+    const modalOpen =
+      lightbox.classList.contains("is-open") ||
+      mapSheetBackdrop.classList.contains("is-open");
+
+    const shouldMove =
+      isEnvelopeOpened &&
+      isAutoScrollOn &&
+      !isTouchingScreen &&
+      !modalOpen &&
+      !document.hidden &&
+      !isFormFieldFocused() &&
+      Date.now() >= autoScrollPauseUntil;
+
+    if (shouldMove) {
+      if (isAtPageBottom()) {
+        isAutoScrollOn = false;
+        document.documentElement.classList.remove("is-auto-scrolling");
+        updateAutoScrollUI(false);
+      } else {
+        document.documentElement.classList.add("is-auto-scrolling");
+        autoScrollCarry += AUTO_SCROLL_SPEED * dt;
+        if (autoScrollCarry >= 0.5) {
+          const stepPx = autoScrollCarry;
+          autoScrollCarry = 0;
+          window.scrollBy(0, stepPx);
+        }
+      }
+    } else {
+      document.documentElement.classList.remove("is-auto-scrolling");
+    }
+
+    autoScrollRafId = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function startAutoScrollLoop() {
+    updateAutoScrollUI(isAutoScrollOn);
+    if (!autoScrollRafId) {
+      autoScrollLastTs = 0;
+      autoScrollRafId = requestAnimationFrame(stepAutoScroll);
+    }
+  }
+
+  window.addEventListener(
+    "touchstart",
+    () => {
+      isTouchingScreen = true;
+      pauseAutoScrollTemporarily(3200);
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchmove",
+    () => {
+      isTouchingScreen = true;
+      pauseAutoScrollTemporarily(3200);
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchend",
+    () => {
+      isTouchingScreen = false;
+      pauseAutoScrollTemporarily(3000);
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "touchcancel",
+    () => {
+      isTouchingScreen = false;
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    "wheel",
+    () => {
+      pauseAutoScrollTemporarily(3000);
+    },
+    { passive: true }
+  );
+
+  if (toggleAutoScrollBtn) {
+    toggleAutoScrollBtn.addEventListener("click", function () {
+      isAutoScrollOn = !isAutoScrollOn;
+      if (isAutoScrollOn) {
+        autoScrollPauseUntil = 0;
+        if (isAtPageBottom()) {
+          document.documentElement.classList.remove("is-auto-scrolling");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          pauseAutoScrollTemporarily(900);
+        }
+        startAutoScrollLoop();
+      } else {
+        document.documentElement.classList.remove("is-auto-scrolling");
+      }
+      updateAutoScrollUI(isAutoScrollOn);
+    });
+  }
 
   /* ------------------------------------------------------------------------
      10. Subtle Ambient Golden Shimmer & Soft Petals Canvas

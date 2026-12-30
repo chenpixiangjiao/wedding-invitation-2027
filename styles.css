@@ -55,6 +55,10 @@ html {
   background-color: #26090b;
 }
 
+html.is-auto-scrolling {
+  scroll-behavior: auto !important;
+}
+
 body {
   font-family: var(--font-serif-cn);
   color: var(--c-ink-dark);
@@ -1639,10 +1643,11 @@ body.locked {
 
 .lightbox-img {
   max-width: 100%;
-  max-height: 78dvh;
+  max-height: 76dvh;
   border-radius: 10px;
   object-fit: contain;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+  cursor: zoom-out;
 }
 
 .lightbox-bar {
@@ -1653,6 +1658,15 @@ body.locked {
   color: var(--c-gold-bright);
   font-family: var(--font-sans);
   font-size: 0.84rem;
+}
+
+.lightbox-tip {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: rgba(245, 227, 190, 0.72);
+  pointer-events: none;
 }
 
 .lightbox-nav-btn {

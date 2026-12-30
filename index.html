@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://chenpixiangjiao.github.io/wedding-invitation-2027/assets/share-cover.jpg" />
   <meta name="theme-color" content="#610e13" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23761419' stroke='%23dfbe82' stroke-width='3'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f5e3be' font-family='serif' font-weight='bold'%3E%E5%9B%8D%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body class="locked">
   <!-- WeChat Share Thumbnail Fallback -->
@@ -66,12 +66,19 @@
     </div>
   </div>
 
-  <!-- Floating Top Controls (Danmaku Switch & Rotating Vinyl Music Button) -->
+  <!-- Floating Top Controls (Danmaku Switch, Auto-Scroll Switch & Rotating Vinyl Music Button) -->
   <div class="floating-top-bar">
-    <button id="toggle-danmaku-btn" class="glass-pill-btn" type="button" aria-label="切换祝福弹幕">
-      <span id="danmaku-dot" style="width:6px;height:6px;border-radius:50%;background:#e8c78a;display:inline-block;"></span>
-      <span id="danmaku-status-text">弹幕 开启</span>
-    </button>
+    <div class="floating-left-pills">
+      <button id="toggle-danmaku-btn" class="glass-pill-btn" type="button" aria-label="切换祝福弹幕">
+        <span id="danmaku-dot" style="width:6px;height:6px;border-radius:50%;background:#e8c78a;display:inline-block;"></span>
+        <span id="danmaku-status-text">弹幕 开启</span>
+      </button>
+
+      <button id="toggle-autoscroll-btn" class="glass-pill-btn" type="button" aria-label="切换自动滚动">
+        <span id="autoscroll-dot" style="width:6px;height:6px;border-radius:50%;background:#e8c78a;display:inline-block;"></span>
+        <span id="autoscroll-status-text">自动滚动</span>
+      </button>
+    </div>
 
     <button id="toggle-music-btn" class="music-disc-btn is-paused" type="button" aria-label="切换背景音乐">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -224,7 +231,7 @@
 
         <article class="person-card person-card--bride reveal">
           <img
-            src="assets/photo-6.jpg"
+            src="assets/photo-6.jpg?v=3"
             alt="新娘龙柏因白纱照"
             class="zoom-trigger"
             data-gallery-idx="5"
@@ -245,7 +252,7 @@
         />
         <p class="grand-couple-note">“往后余生，风雪是你，平淡是你，心底温柔也是你”</p>
       </div>
-      <p class="gallery-hint">轻触任意照片可全屏滑动欣赏高清大图</p>
+      <p class="gallery-hint">轻触任意照片放大 · 再次点击图片即可返回</p>
 
       <!-- ==============================================================
            AUSPICIOUS CALENDAR (2027.01) & LIVE COUNTDOWN
@@ -549,11 +556,12 @@
       <span id="lightbox-counter">1 / 7</span>
       <button id="lightbox-next-btn" class="lightbox-nav-btn" type="button" aria-label="下一张">›</button>
     </div>
+    <p class="lightbox-tip">再次轻触图片即可返回 · 左右滑动切换</p>
   </div>
 
   <!-- Toast Feedback -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
